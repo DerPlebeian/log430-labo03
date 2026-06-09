@@ -31,8 +31,43 @@ def test_stock_flow(client):
     assert data['product_id'] > 0 
 
     # 2. Ajoutez 5 unités au stock de cet article (`POST /stocks`)
+    stock_data = {'product_id': data['product_id'], 'quantity': 5}
+    response = client.post('/stocks',
+                           data=json.dumps(stock_data),
+                           content_type='application/json')
+    assert response.status_code == 201
     # 3. Vérifiez le stock, votre article devra avoir 5 unités dans le stock (`GET /stocks/:id`)
+    response = client.get(f'/stocks/{data["product_id"]}')
+    assert response.status_code == 200
+    data_stock = response.get_json()
+    assert data_stock['quantity'] == 5
     # 4. Faites une commande de l'article que vous avez crée, 2 unités (`POST /orders`)
+    order_data = {
+        'user_id': 1,
+        'items': [
+            {
+                'product_id': data['product_id'],
+                'quantity': 2
+            }
+        ]
+    }
+
+    response = client.post('/orders',
+                           data=json.dumps(order_data),
+                           content_type='application/json')
+
+    assert response.status_code == 201
+    data_order = response.get_json()
+    assert data_order['order_id'] > 0
     # 5. Vérifiez le stock encore une fois (`GET /stocks/:id`)
-    # 6. Étape extra: supprimez la commande et vérifiez le stock de nouveau. Le stock devrait augmenter après la suppression de la commande.
-    assert "Le test n'est pas encore là" == 1
+    response = client.get(f'/stocks/{data["product_id"]}')
+    assert response.status_code == 200
+    data_stock = response.get_json()
+    assert data_stock['quantity'] == 3
+    # 6. Étape extra: supprimez la commande et vérifiez le stock de nouveau.
+    # Le stock devrait augmenter après la suppression de la commande.
+    client.delete(f'/orders/{data_order["order_id"]}')
+    response = client.get(f'/stocks/{data["product_id"]}')
+    assert response.status_code == 200
+    data_stock = response.get_json()
+    assert data_stock['quantity'] == 5

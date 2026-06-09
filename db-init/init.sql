@@ -1,6 +1,6 @@
 -- Create database
-CREATE DATABASE IF NOT EXISTS labo03_db;
-USE labo03_db;
+-- CREATE DATABASE IF NOT EXISTS labo03_db;
+-- USE labo03_db;
 
 -- Users table
 DROP TABLE IF EXISTS users;
